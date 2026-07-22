@@ -1,0 +1,160 @@
+{% extends 'feedback/base.html' %}
+
+{% block title %}Submit Feedback - UrbanCart Retail{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 2.5rem;
+        max-width: 600px;
+        margin: 2rem auto;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .form-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .form-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .star-rating input {
+        display: none;
+    }
+
+    .star-rating label {
+        font-size: 2rem;
+        color: #475569;
+        cursor: pointer;
+        transition: color 0.2s;
+        margin: 0;
+    }
+
+    .star-rating input:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label {
+        color: #fbbf24;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 0.85rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 1rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1>Share Your Experience</h1>
+        <p>Help us improve UrbanCart Retail stores and customer service</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="customer_name">Full Name</label>
+            <input type="text" id="customer_name" name="customer_name" class="form-control" placeholder="e.g. Ananya Sharma" value="{{ customer_name|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="customer_email">Email Address</label>
+            <input type="email" id="customer_email" name="customer_email" class="form-control" placeholder="e.g. ananya@example.com" value="{{ customer_email|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Rating (1 to 5 Stars)</label>
+            <div class="star-rating">
+                <input type="radio" id="star5" name="rating" value="5" {% if rating == '5' %}checked{% endif %} required>
+                <label for="star5" title="5 stars">&#9733;</label>
+                <input type="radio" id="star4" name="rating" value="4" {% if rating == '4' %}checked{% endif %}>
+                <label for="star4" title="4 stars">&#9733;</label>
+                <input type="radio" id="star3" name="rating" value="3" {% if rating == '3' %}checked{% endif %}>
+                <label for="star3" title="3 stars">&#9733;</label>
+                <input type="radio" id="star2" name="rating" value="2" {% if rating == '2' %}checked{% endif %}>
+                <label for="star2" title="2 stars">&#9733;</label>
+                <input type="radio" id="star1" name="rating" value="1" {% if rating == '1' %}checked{% endif %}>
+                <label for="star1" title="1 star">&#9733;</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="comment">Comments / Feedback</label>
+            <textarea id="comment" name="comment" class="form-control" placeholder="Tell us what went well or what we can improve..." required>{{ comment|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Feedback</button>
+    </form>
+</div>
+{% endblock %}

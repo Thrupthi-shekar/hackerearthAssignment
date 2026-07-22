@@ -1,0 +1,324 @@
+{% extends 'feedback/base.html' %}
+
+{% block title %}Operations Dashboard - UrbanCart Feedback Tracker{% endblock %}
+
+{% block extra_css %}
+<style>
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .metric-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        backdrop-filter: blur(12px);
+        border-radius: 14px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .metric-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .filter-bar {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        backdrop-filter: blur(12px);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filter-group label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .select-control {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 0.5rem 0.85rem;
+        color: var(--text-main);
+        font-size: 0.9rem;
+        font-family: inherit;
+    }
+
+    .btn {
+        padding: 0.55rem 1.2rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-main);
+        border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-csv {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .btn-csv:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+
+    .table-container {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        backdrop-filter: blur(12px);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    th {
+        background: rgba(15, 23, 42, 0.8);
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--card-border);
+    }
+
+    td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: top;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge-pending {
+        background: var(--warning-bg);
+        color: var(--warning-text);
+        border: 1px solid rgba(234, 179, 8, 0.3);
+    }
+
+    .badge-reviewed {
+        background: var(--success-bg);
+        color: var(--success-text);
+        border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .star-display {
+        color: #fbbf24;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .empty-state p {
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <h1 style="font-size: 1.75rem; font-weight: 700;">Feedback Operations Dashboard</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Review and manage UrbanCart retail customer submissions</p>
+</div>
+
+<div class="metrics-grid">
+    <div class="metric-card">
+        <span class="metric-title">Total Submissions</span>
+        <span class="metric-value">{{ total_count }}</span>
+    </div>
+    <div class="metric-card">
+        <span class="metric-title">Pending Action</span>
+        <span class="metric-value" style="color: #fde047;">{{ pending_count }}</span>
+    </div>
+    <div class="metric-card">
+        <span class="metric-title">Reviewed</span>
+        <span class="metric-value" style="color: #4ade80;">{{ reviewed_count }}</span>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label for="rating">Filter Rating:</label>
+            <select name="rating" id="rating" class="select-control">
+                <option value="">All Ratings</option>
+                <option value="5" {% if selected_rating == '5' %}selected{% endif %}>5 Stars</option>
+                <option value="4" {% if selected_rating == '4' %}selected{% endif %}>4 Stars</option>
+                <option value="3" {% if selected_rating == '3' %}selected{% endif %}>3 Stars</option>
+                <option value="2" {% if selected_rating == '2' %}selected{% endif %}>2 Stars</option>
+                <option value="1" {% if selected_rating == '1' %}selected{% endif %}>1 Star</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="status">Filter Status:</label>
+            <select name="status" id="status" class="select-control">
+                <option value="">All Statuses</option>
+                <option value="PENDING" {% if selected_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                <option value="REVIEWED" {% if selected_status == 'REVIEWED' %}selected{% endif %}>Reviewed</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+        {% if selected_rating or selected_status %}
+            <a href="{% url 'feedback_dashboard_ui' %}" class="btn btn-secondary">Clear Filters</a>
+        {% endif %}
+    </form>
+
+    <a href="{% url 'api_feedback_export_csv' %}?rating={{ selected_rating }}&status={{ selected_status }}" class="btn btn-csv">
+        📊 Export to CSV
+    </a>
+</div>
+
+<div class="table-container">
+    {% if feedback_list %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Customer Details</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in feedback_list %}
+            <tr>
+                <td>#{{ item.id }}</td>
+                <td style="color: var(--text-muted); font-size: 0.85rem; white-space: nowrap;">
+                    {{ item.created_at|date:"M d, Y" }}<br>
+                    <span style="font-size: 0.75rem;">{{ item.created_at|date:"H:i" }}</span>
+                </td>
+                <td>
+                    <strong>{{ item.customer_name }}</strong><br>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">{{ item.customer_email }}</span>
+                </td>
+                <td>
+                    <span class="star-display">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= item.rating %}&#9733;{% else %}<span style="color: #475569;">&#9734;</span>{% endif %}
+                        {% endfor %}
+                    </span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">({{ item.rating }}/5)</span>
+                </td>
+                <td style="max-width: 320px; line-height: 1.4;">
+                    {{ item.comment }}
+                </td>
+                <td>
+                    {% if item.status == 'PENDING' %}
+                        <span class="badge badge-pending">Pending</span>
+                    {% else %}
+                        <span class="badge badge-reviewed">Reviewed</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.status == 'PENDING' %}
+                        <form method="POST" action="{% url 'feedback_mark_reviewed_ui' pk=item.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                                Mark Reviewed
+                            </button>
+                        </form>
+                    {% else %}
+                        <span style="color: var(--success-text); font-size: 0.85rem; font-weight: 500;">✓ Done</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <h3 style="font-size: 1.2rem; color: #fff;">No feedback entries found</h3>
+        <p>Try adjusting your filter criteria or submit test feedback using the submission form.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
