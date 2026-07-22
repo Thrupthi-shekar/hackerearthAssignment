@@ -1,11 +1,3 @@
-![Uploading Screenshot 2026-07-22 at 11.05.00 PM.png…]()
-![Uploading Screenshot 2026-07-22 at 11.04.46 PM.png…]()
-
-
-
-
-
-
 # UrbanCart Retail — Customer Feedback Tracker
 
 A lightweight, robust web-based feedback application built for **UrbanCart Retail**. This system enables store staff and customers to submit feedback, while providing operations managers with a central dashboard to view, filter by rating/status, mark entries as reviewed, and export filtered records for monthly reviews.
