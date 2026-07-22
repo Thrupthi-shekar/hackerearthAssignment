@@ -2,6 +2,7 @@ venv/
 *.pyc
 __pycache__/
 *.sqlite3
+staticfiles/
 .DS_Store
 .vscode/
 .idea/
