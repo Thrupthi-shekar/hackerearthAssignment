@@ -4,10 +4,19 @@ A lightweight, robust web-based feedback application built for **UrbanCart Retai
 
 ---
 
+## 🌐 Live Production Deployment (Render)
+
+* **Live Public Submission Form:** [https://hackerearthassignment.onrender.com/feedback/](https://hackerearthassignment.onrender.com/feedback/)
+* **Live Staff Operations Dashboard:** [https://hackerearthassignment.onrender.com/dashboard/](https://hackerearthassignment.onrender.com/dashboard/)
+* **Live REST API Endpoint:** [https://hackerearthassignment.onrender.com/api/v1/feedback/](https://hackerearthassignment.onrender.com/api/v1/feedback/)
+* **Live CSV Export Endpoint:** [https://hackerearthassignment.onrender.com/api/v1/feedback/export_csv/](https://hackerearthassignment.onrender.com/api/v1/feedback/export_csv/)
+
+---
+
 ## 🚀 Features
 
 * **Public Submission Form:** Clean, responsive web form for staff or customers (Name, Email, 1–5 Rating, Comments).
-* **Internal Operations Dashboard:** Real-time metrics and a unified view of all submissions.
+* **Internal Operations Dashboard:** Key aggregated metrics and a unified view of all submissions.
 * **Rating & Status Filtering:** Filter by star rating (1–5) and review status (`Pending` vs `Reviewed`).
 * **One-Click Action:** Toggle feedback entries to **"Reviewed"** status once addressed.
 * **Export Filtered Feedback to CSV:** Export filtered or full feedback dataset to CSV for monthly review meetings.
@@ -15,12 +24,14 @@ A lightweight, robust web-based feedback application built for **UrbanCart Retai
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack & Production Setup
 
-* **Backend Framework:** Python 3.11+ / Django 4.2+ & Django REST Framework
-* **Frontend:** HTML5, Modern Glassmorphism CSS, Vanilla JavaScript
-* **Database:** SQLite3 (MVP default)
-* **CORS & Security:** Django Built-in Security Middleware & `django-cors-headers`
+* **Backend Framework:** Python 3.11+ / Django 5.2 & Django REST Framework
+* **Production Web Server:** Gunicorn WSGI Server
+* **Static Asset Handling:** WhiteNoise static middleware
+* **Frontend UI:** HTML5, Modern Glassmorphism CSS, Vanilla JavaScript
+* **Database:** SQLite3 (MVP default, thread-safe)
+* **Cloud Hosting Platform:** Render PaaS
 
 ---
 
@@ -35,12 +46,14 @@ A lightweight, robust web-based feedback application built for **UrbanCart Retai
 ├── feedback/                # Primary application directory
 │   ├── models.py            # Feedback database model & indexes
 │   ├── serializers.py       # DRF serializers with input validation
-│   ├── views.py             # DRF API views & HTML template rendering
+│   ├── forms.py             # Django ModelForm for Web UI
+│   ├── utils.py             # Shared DRY filter helper with Q objects
+│   ├── views/               # Modular views (api.py, web.py, export.py)
 │   ├── urls.py              # Web & API routes (/api/v1/feedback/)
-│   ├── tests.py             # Automated unit & integration tests
 │   └── templates/feedback/  # Responsive UI templates (submit & dashboard)
+├── build.sh                 # Render automated build & migration script
 ├── manage.py
-├── requirements.txt         # Dependencies
+├── requirements.txt         # Dependencies (Django, DRF, Gunicorn, WhiteNoise)
 └── README.md
 ```
 
@@ -48,33 +61,27 @@ A lightweight, robust web-based feedback application built for **UrbanCart Retai
 
 ## ⚙️ Setup & Running Locally
 
-### 1. Prerequisites
-* Python 3.10+ installed on your system.
-
-### 2. Quickstart Steps
-
 ```bash
 # 1. Activate virtual environment
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate
 
-# 2. Install dependencies (if needed)
+# 2. Install dependencies
 pip install -r requirements.txt
 
 # 3. Apply database migrations
 python manage.py migrate
 
-# 4. (Optional) Run unit tests to verify system integrity
+# 4. Run automated unit tests (11/11 tests passing)
 python manage.py test
 
 # 5. Start the local server
 python manage.py runserver
 ```
 
-Once running, access:
+Once running locally, access:
 * **Submission Form (Public):** `http://127.0.0.1:8000/feedback/`
 * **Operations Dashboard (Staff):** `http://127.0.0.1:8000/dashboard/`
 * **REST API Endpoint:** `http://127.0.0.1:8000/api/v1/feedback/`
-* **CSV Export Endpoint:** `http://127.0.0.1:8000/api/v1/feedback/export_csv/`
 
 ---
 
