@@ -3,6 +3,7 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework import status
 from .models import Feedback
+from .forms import FeedbackForm
 
 
 class FeedbackModelTest(TestCase):
@@ -15,6 +16,29 @@ class FeedbackModelTest(TestCase):
         )
         self.assertEqual(item.status, Feedback.Status.PENDING)
         self.assertEqual(str(item), "Ravi Kumar (5/5) - PENDING")
+
+
+class FeedbackFormTest(TestCase):
+    def test_valid_form(self):
+        form_data = {
+            'customer_name': 'Ananya Sharma',
+            'customer_email': 'ananya@example.com',
+            'rating': 5,
+            'comment': 'Clean store and fast checkout.'
+        }
+        form = FeedbackForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_form_rating_out_of_bounds(self):
+        form_data = {
+            'customer_name': 'Ananya Sharma',
+            'customer_email': 'ananya@example.com',
+            'rating': 10,  # Invalid
+            'comment': 'Clean store and fast checkout.'
+        }
+        form = FeedbackForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('rating', form.errors)
 
 
 class FeedbackAPITestCase(APITestCase):
@@ -70,14 +94,29 @@ class FeedbackAPITestCase(APITestCase):
         url = reverse('api_feedback_list_create') + '?rating=1'
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 2)
+        results = response.data.get('results', response.data)
+        self.assertEqual(len(results), 2)
+
+    def test_filter_feedback_invalid_rating_returns_400(self):
+        url = reverse('api_feedback_list_create') + '?rating=invalid_string'
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_filter_feedback_by_status(self):
         url = reverse('api_feedback_list_create') + '?status=REVIEWED'
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['customer_name'], 'Charlie')
+        results = response.data.get('results', response.data)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]['customer_name'], 'Charlie')
+
+    def test_search_feedback(self):
+        url = reverse('api_feedback_list_create') + '?search=Alice'
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data.get('results', response.data)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]['customer_name'], 'Alice')
 
     def test_mark_as_reviewed_patch(self):
         url = reverse('api_feedback_status_update', kwargs={'pk': self.f1.pk})
@@ -95,4 +134,4 @@ class FeedbackAPITestCase(APITestCase):
         content = response.content.decode('utf-8')
         self.assertIn('Bob', content)
         self.assertIn('Charlie', content)
-        self.assertNotIn('Alice', content)  # Alice is rating 5
+        self.assertNotIn('Alice', content)
