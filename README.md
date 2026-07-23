@@ -61,21 +61,69 @@ A lightweight, robust web-based feedback application built for **UrbanCart Retai
 
 ## ⚙️ Setup & Running Locally
 
+
+### 1. Clone the repository
+
 ```bash
-# 1. Activate virtual environment
+git clone <your-github-repo-url>
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd <repository-name>
+```
+
+### 3. Create a virtual environment (optional but recommended)
+
+```bash
+python -m venv venv
+```
+
+### 4. Activate the virtual environment
+
+**Windows**
+
+```bash
+venv\Scripts\activate
+```
+
+**macOS/Linux**
+
+```bash
 source venv/bin/activate
+```
 
-# 2. Install dependencies
+### 5. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# 3. Apply database migrations
+### 6. Apply database migrations
+
+```bash
 python manage.py migrate
+```
 
-# 4. Run automated unit tests (11/11 tests passing)
+> This will automatically create a new `db.sqlite3` database.
+
+### 7. Run automated tests (optional)
+
+```bash
 python manage.py test
+```
 
-# 5. Start the local server
+### 8. Start the development server
+
+```bash
 python manage.py runserver
+```
+
+Open your browser and visit:
+
+```
+http://127.0.0.1:8000/
 ```
 
 Once running locally, access:
